@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" width="880" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Schemat przepływu komunikacji HTTP</title>
+  <desc id="desc">Sekwencja żądań między aplikacją PPozAlarm a serwerem ESP8266.</desc>
+  <style>
+    .box { fill: #fff; stroke: #111; stroke-width: 2; }
+    .title { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #111; }
+    .label { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: #222; }
+    .actor { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #111; }
+    .line { stroke: #888; stroke-width: 1; stroke-dasharray: 4 3; }
+    .msg { stroke: #111; stroke-width: 1.8; fill: none; marker-end: url(#ah); }
+    .msgback { stroke: #444; stroke-width: 1.5; fill: none; stroke-dasharray: 5 3; marker-end: url(#ah); }
+    .caption { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 11px; fill: #333; }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#111"/>
+    </marker>
+  </defs>
+
+  <text x="440" y="28" text-anchor="middle" class="title">Schemat przepływu — komunikacja HTTP</text>
+
+  <rect x="80" y="55" width="140" height="40" rx="4" class="box"/>
+  <text x="150" y="80" text-anchor="middle" class="actor">PPozAlarm</text>
+  <line x1="150" y1="95" x2="150" y2="450" class="line"/>
+
+  <rect x="370" y="55" width="140" height="40" rx="4" class="box"/>
+  <text x="440" y="80" text-anchor="middle" class="actor">ESP8266</text>
+  <line x1="440" y1="95" x2="440" y2="450" class="line"/>
+
+  <rect x="660" y="55" width="140" height="40" rx="4" class="box"/>
+  <text x="730" y="80" text-anchor="middle" class="actor">Router Wi‑Fi</text>
+  <line x1="730" y1="95" x2="730" y2="450" class="line"/>
+
+  <!-- 1 connect -->
+  <path d="M150,130 L440,130" class="msg"/>
+  <text x="295" y="122" text-anchor="middle" class="caption">1. GET /  („Połącz z urządzeniem”)</text>
+  <path d="M440,155 L150,155" class="msgback"/>
+  <text x="295" y="175" text-anchor="middle" class="caption">odpowiedź: "true" | "false"</text>
+
+  <!-- 2 reset alarm -->
+  <path d="M150,210 L440,210" class="msg"/>
+  <text x="295" y="202" text-anchor="middle" class="caption">2. GET /setAlarm?alarm=false  („Reset alarmu”)</text>
+  <path d="M440,235 L150,235" class="msgback"/>
+  <text x="295" y="255" text-anchor="middle" class="caption">„Alarm status set to: false”</text>
+
+  <!-- 3 device reset -->
+  <path d="M150,290 L440,290" class="msg"/>
+  <text x="295" y="282" text-anchor="middle" class="caption">3. GET /setReset?reset=true  („Reset urządzenia”)</text>
+  <path d="M440,315 L150,315" class="msgback"/>
+  <text x="295" y="335" text-anchor="middle" class="caption">ESP.reset() po ~500 ms</text>
+
+  <!-- wifi -->
+  <path d="M440,380 L730,380" class="msg"/>
+  <text x="585" y="372" text-anchor="middle" class="caption">powiązanie STA z siecią Wi‑Fi</text>
+  <text x="440" y="420" text-anchor="middle" class="caption">Adres IP ESP jest wypisywany na Serial (115200)</text>
+  <text x="440" y="440" text-anchor="middle" class="caption">i musi być ustawiony w aplikacji (domyślnie 192.168.100.188)</text>
+</svg>

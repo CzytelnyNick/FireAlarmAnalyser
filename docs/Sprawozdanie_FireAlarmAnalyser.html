@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sprawozdanie — FireAlarmAnalyser / PPozAlarm</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #444;
+      --line: #ccc;
+      --bg: #fafafa;
+      --accent: #8b1e1e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Libre Baskerville", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 40px 80px;
+      background: #fff;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    h1, h2, h3 {
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    h1 { font-size: 1.85rem; margin: 0 0 0.35em; color: var(--accent); }
+    h2 {
+      font-size: 1.25rem;
+      margin: 2.2em 0 0.7em;
+      padding-bottom: 0.3em;
+      border-bottom: 2px solid var(--ink);
+    }
+    h3 { font-size: 1.05rem; margin: 1.4em 0 0.5em; }
+    .subtitle { font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 1.1rem; color: var(--muted); margin: 0 0 1.5em; }
+    .meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0 2em;
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.95rem;
+    }
+    .meta th, .meta td { text-align: left; padding: 0.45em 0.6em; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .meta th { width: 28%; color: var(--muted); font-weight: 600; }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8em 0 1.2em;
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.92rem;
+    }
+    table.data th, table.data td {
+      border: 1px solid var(--line);
+      padding: 0.5em 0.65em;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.data th { background: #f0f0f0; }
+    .figure {
+      margin: 1.4em 0 0.4em;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      overflow-x: auto;
+    }
+    .figure img, .figure object, .figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    .figcap {
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 1.5em;
+      text-align: center;
+    }
+    ol, ul { padding-left: 1.3em; }
+    li { margin: 0.25em 0; }
+    code, pre {
+      font-family: "IBM Plex Mono", "Consolas", "Liberation Mono", monospace;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #f4f4f4;
+      border: 1px solid var(--line);
+      padding: 0.9em 1em;
+      overflow-x: auto;
+    }
+    .note {
+      border-left: 3px solid var(--accent);
+      padding: 0.6em 0.9em;
+      background: #faf6f6;
+      margin: 1em 0;
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.95rem;
+    }
+    .cover {
+      text-align: center;
+      padding: 2.5em 0 1.5em;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 2em;
+    }
+    .cover .school {
+      font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2em;
+    }
+    @media print {
+      body { background: #fff; }
+      .page { border: none; max-width: none; padding: 0; }
+      .figure { break-inside: avoid; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="cover">
+      <div class="school">Sprawozdanie projektowe</div>
+      <h1>System zdalnego monitorowania<br/>alarmu przeciwpożarowego</h1>
+      <p class="subtitle">FireAlarmAnalyser (ESP8266) + PPozAlarm (Android)</p>
+      <table class="meta">
+        <tr><th>Autor</th><td>Damian Odrowąż</td></tr>
+        <tr><th>Repozytorium</th><td>github.com/CzytelnyNick/FireAlarmAnalyser</td></tr>
+        <tr><th>Składniki</th><td>firmware <code>FireAlarmAnalyser.ino</code>, aplikacja <code>PPozAlarm</code></td></tr>
+        <tr><th>Dokument</th><td>sprawozdanie + schematy połączeń</td></tr>
+      </table>
+    </header>
+
+    <h2>1. Cel projektu</h2>
+    <p>Celem było zbudowanie lokalnego systemu, w którym moduł ESP8266 działa jako serwer HTTP przechowujący stan alarmu przeciwpożarowego, a aplikacja mobilna PPozAlarm umożliwia odczyt statusu, skasowanie alarmu oraz zdalny restart urządzenia — wszystko w obrębie jednej sieci Wi‑Fi, bez chmury.</p>
+
+    <h2>2. Założenia i wymagania</h2>
+    <table class="data">
+      <thead><tr><th>Wymaganie</th><th>Realizacja</th></tr></thead>
+      <tbody>
+        <tr><td>Lokalna sieć Wi‑Fi</td><td>ESP8266 w trybie Station (STA)</td></tr>
+        <tr><td>Udostępnienie stanu alarmu</td><td><code>GET /</code> → <code>true</code> / <code>false</code></td></tr>
+        <tr><td>Zmiana stanu alarmu</td><td><code>GET /setAlarm?alarm=…</code></td></tr>
+        <tr><td>Restart urządzenia</td><td><code>GET /setReset?reset=true</code></td></tr>
+        <tr><td>Interfejs użytkownika</td><td>aplikacja Android</td></tr>
+        <tr><td>Komunikacja w LAN</td><td>HTTP, port 80 (cleartext)</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>Uwaga:</strong> w obecnym firmware stan alarmu to flaga programowa (<code>alarmActive</code>).
+      Brak odczytu GPIO czujnika — alarm ustawia się przez HTTP. Schematy poniżej opisują faktyczną konfigurację z kodu.
+    </div>
+
+    <h2>3. Sprzęt i oprogramowanie</h2>
+    <h3>3.1. Sprzęt</h3>
+    <ul>
+      <li>moduł ESP8266 (NodeMCU / podobny),</li>
+      <li>zasilanie micro‑USB 5&nbsp;V,</li>
+      <li>router / AP Wi‑Fi,</li>
+      <li>smartfon Android.</li>
+    </ul>
+    <h3>3.2. Oprogramowanie</h3>
+    <table class="data">
+      <thead><tr><th>Element</th><th>Technologia</th></tr></thead>
+      <tbody>
+        <tr><td>Firmware ESP</td><td>Arduino C++, <code>ESP8266WiFi</code>, <code>ESP8266WebServer</code></td></tr>
+        <tr><td>Aplikacja</td><td>Android (Java), <code>HttpURLConnection</code></td></tr>
+        <tr><td>Protokół</td><td>HTTP GET</td></tr>
+        <tr><td>Diagnostyka</td><td>Serial 115200 baud</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Schemat połączeń</h2>
+
+    <h3>4.1. Połączenia sprzętowe</h3>
+    <div class="figure">
+      <object type="image/svg+xml" data="schematy/schemat-polaczen.svg" width="100%">Schemat połączeń</object>
+    </div>
+    <p class="figcap">Rys. 1. Schemat połączeń sprzętowych ESP8266</p>
+    <ol>
+      <li><strong>Zasilanie</strong> — kabel micro‑USB: 5&nbsp;V + UART (programowanie / Serial).</li>
+      <li><strong>Wi‑Fi STA</strong> — ESP8266 ↔ router (bez kabli sygnałowych).</li>
+      <li><strong>Smartfon</strong> — ta sama sieć LAN; HTTP do IP ESP.</li>
+      <li><strong>GPIO</strong> — w aktualnym kodzie nieużywane.</li>
+    </ol>
+
+    <h3>4.2. Architektura systemu</h3>
+    <div class="figure">
+      <object type="image/svg+xml" data="schematy/schemat-architektury.svg" width="100%">Schemat architektury</object>
+    </div>
+    <p class="figcap">Rys. 2. Architektura: ESP8266 — router — aplikacja PPozAlarm</p>
+
+    <h3>4.3. Przepływ komunikacji HTTP</h3>
+    <div class="figure">
+      <object type="image/svg+xml" data="schematy/schemat-przeplywu.svg" width="100%">Schemat przepływu</object>
+    </div>
+    <p class="figcap">Rys. 3. Sekwencja żądań między aplikacją a ESP8266</p>
+
+    <h2>5. Opis oprogramowania</h2>
+    <h3>5.1. Firmware ESP8266</h3>
+    <p>Po starcie urządzenie łączy się z Wi‑Fi, wypisuje IP na Serial i uruchamia serwer HTTP na porcie 80.</p>
+    <table class="data">
+      <thead><tr><th>Endpoint</th><th>Parametry</th><th>Działanie</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /</code></td><td>—</td><td>zwraca <code>true</code> lub <code>false</code></td></tr>
+        <tr><td><code>GET /setAlarm</code></td><td><code>alarm=true|false</code></td><td>ustawia flagę alarmu</td></tr>
+        <tr><td><code>GET /setReset</code></td><td><code>reset=true</code></td><td>wywołuje <code>ESP.reset()</code></td></tr>
+      </tbody>
+    </table>
+    <pre>bool alarmActive = false;</pre>
+
+    <h3>5.2. Aplikacja Android (PPozAlarm)</h3>
+    <ul>
+      <li><strong>Połącz z urządzeniem</strong> → <code>GET /</code></li>
+      <li><strong>Reset alarmu</strong> → <code>GET /setAlarm?alarm=false</code></li>
+      <li><strong>Reset urządzenia</strong> → <code>GET /setReset?reset=true</code></li>
+    </ul>
+    <p>Adres ESP jest wpisany na stałe (przykład z kodu: <code>http://192.168.100.188/</code>). Wymagane uprawnienia: INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE oraz cleartext HTTP.</p>
+
+    <h2>6. Przebieg działania</h2>
+    <ol>
+      <li>Podłączyć ESP do USB i wgrać firmware.</li>
+      <li>Odczytać adres IP z monitora szeregowego.</li>
+      <li>Telefon w tej samej sieci; ewentualnie zaktualizować IP w <code>MainActivity</code>.</li>
+      <li>Uruchomić PPozAlarm → <em>Połącz z urządzeniem</em>.</li>
+      <li>Kasowanie alarmu → <em>Reset alarmu</em>; restart ESP → <em>Reset urządzenia</em>.</li>
+    </ol>
+
+    <h2>7. Testy</h2>
+    <table class="data">
+      <thead><tr><th>Test</th><th>Oczekiwany wynik</th></tr></thead>
+      <tbody>
+        <tr><td>Start ESP + Serial</td><td>komunikat z adresem IP</td></tr>
+        <tr><td><code>GET /</code> z telefonu</td><td><code>true</code> lub <code>false</code></td></tr>
+        <tr><td><code>/setAlarm?alarm=true</code></td><td>status: Aktywny</td></tr>
+        <tr><td><code>/setAlarm?alarm=false</code></td><td>status: Brak</td></tr>
+        <tr><td><code>/setReset?reset=true</code></td><td>restart ESP</td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Możliwe rozwinięcia</h2>
+    <ul>
+      <li>czujnik dymu/płomienia na GPIO → automatyczny alarm,</li>
+      <li>buzzer / LED przy aktywnym alercie,</li>
+      <li>konfiguracja Wi‑Fi bez sekretów w repozytorium,</li>
+      <li>konfigurowalne IP w aplikacji,</li>
+      <li>asynchroniczne HTTP w Androidzie (bez StrictMode na UI).</li>
+    </ul>
+
+    <h2>9. Wnioski</h2>
+    <p>Powstał działający prototyp lokalnego monitorowania stanu alarmu PPoż: ESP8266 udostępnia prosty interfejs HTTP, a aplikacja Android pozwala go odczytać i sterować resetem. Schemat połączeń ogranicza się do zasilania USB oraz łącza Wi‑Fi; warstwa czujnikowa w firmware jest programowa i może zostać uzupełniona o fizyczny sensor.</p>
+
+    <h2>Załączniki</h2>
+    <ol>
+      <li><code>schematy/schemat-polaczen.svg</code></li>
+      <li><code>schematy/schemat-architektury.svg</code></li>
+      <li><code>schematy/schemat-przeplywu.svg</code></li>
+      <li>Kod: <code>FireAlarmAnalyser/</code>, <code>PPozAlarm/</code></li>
+    </ol>
+  </article>
+</body>
+</html>
